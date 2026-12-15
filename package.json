@@ -1,6 +1,6 @@
 {
   "name": "@handijitcom/domain-vehicle",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "The vehicle card of Han Dijit desktop programs on the data contract: a profile one to one with its domain-asset object (plate as its code, chassis number as its second identity), the Turkish plate and 17 character chassis number checks, make, model, model year, colour, and the inspection, traffic insurance and casco end days with the expiring list.",
   "author": "Ahmet ilhan <ahmetilhan.dev@gmail.com>",
   "license": "MIT",
@@ -97,7 +97,7 @@
     "handijit"
   ],
   "peerDependencies": {
-    "@handijitcom/app-kit": "^1.0.0",
+    "@handijitcom/app-kit": "^1.0.0 || ^2.0.0",
     "@handijitcom/data": "^2.1.0",
     "@handijitcom/date": "^1.0.0",
     "@handijitcom/domain-asset": "^1.0.0",
@@ -105,12 +105,12 @@
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.5",
-    "@handijitcom/app-kit": "^1.0.0",
+    "@handijitcom/app-kit": "^2.0.0",
     "@handijitcom/config": "^1.0.1",
     "@handijitcom/data": "^2.1.0",
     "@handijitcom/date": "^1.0.0",
-    "@handijitcom/domain-asset": "^1.0.0",
-    "@handijitcom/domain-custom-field": "^1.0.0",
+    "@handijitcom/domain-asset": "^1.1.0",
+    "@handijitcom/domain-custom-field": "^1.2.0",
     "@handijitcom/recurrence": "^1.0.0",
     "@handijitcom/tr": "^1.1.0",
     "@rollup/plugin-typescript": "^12.4.0",
