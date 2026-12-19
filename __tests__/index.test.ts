@@ -102,7 +102,7 @@ describe("schema", () => {
       "object_changes",
       "search",
     ]);
-    // The damage and paint diagram is not part of this version (Ek A).
+    // The damage and paint diagram is not part of this package.
     expect(
       db
         .prepare(
