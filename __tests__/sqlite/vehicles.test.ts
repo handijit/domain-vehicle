@@ -259,17 +259,43 @@ describe("vehicles.save", () => {
     });
   });
 
+  test("a plate and a chassis number of another vehicle are a conflict that names it", () => {
+    const { service, save } = setup();
+    const first = save("34 ABC 123", { vin: VIN });
+    const objectId = service.vehicles.get(first)!.objectId;
+    const plate =
+      "34 ABC 123 plakası başka bir araçta kayıtlı. Plakayı kontrol edin ya da kayıtlı aracı açın.";
+    const vin = "Bu şasi no 34 ABC 123 plakalı araçta kayıtlı.";
+    const taken = refusal(() => save("34abc123"));
+    expect(taken).toMatchObject({
+      code: "CONFLICT",
+      message: plate,
+      reason: "vehicles.plateTaken",
+      objectId,
+    });
+    expect(taken.fields).toEqual([{ field: "plate", message: plate }]);
+    expect(refusal(() => save("34 ABC 124", { vin: VIN }))).toMatchObject({
+      code: "CONFLICT",
+      fields: [{ field: "vin", message: vin }],
+      reason: "vehicles.vinTaken",
+    });
+    expect(
+      refusal(() => save("34 ABC 123", { vin: VIN })).fields.map(
+        ({ field }) => field
+      )
+    ).toEqual(["plate", "vin"]);
+    // The vehicle itself keeps both.
+    service.vehicles.save({
+      id: first,
+      version: 1,
+      plate: "34ABC123",
+      vin: VIN,
+    });
+  });
+
   test("the asset registry's refusals come back with the vehicle form's fields", () => {
     const { save } = setup();
     save("34 ABC 123", { vin: VIN });
-    const taken = refusal(() => save("34abc123"));
-    expect(taken.code).toBe("INVALID");
-    expect(taken.fields).toEqual([
-      { field: "plate", message: "Bu Plaka başka bir nesnede kayıtlı." },
-    ]);
-    expect(refusal(() => save("34 ABC 124", { vin: VIN })).fields).toEqual([
-      { field: "vin", message: "Bu Şasi no başka bir nesnede kayıtlı." },
-    ]);
     const unknownType = refusal(() =>
       openVehicles().service.vehicles.save({
         id: null,

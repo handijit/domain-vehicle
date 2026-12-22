@@ -6,6 +6,14 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-22
+
+### Changed
+
+- A plate or a chassis number another vehicle has is refused as `CONFLICT` (`vehicles.plateTaken`,
+  `vehicles.vinTaken`) with a sentence that names the plate, and `details.objectId` names the object that
+  has it. It was the asset registry's `INVALID`.
+
 ## [1.3.0] - 2026-12-22
 
 ### Added

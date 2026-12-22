@@ -37,6 +37,9 @@ const VEHICLE_TEXTS = {
       "Aracın nesne kaydı bulunamadı; silinmiş olabilir. Listeyi yenileyip yeniden seçin.",
     objectTaken: "Bu nesnenin araç kartı zaten var.",
     objectFixed: "Araç kartının nesnesi değiştirilemez.",
+    plateTaken:
+      "{plate} plakası başka bir araçta kayıtlı. Plakayı kontrol edin ya da kayıtlı aracı açın.",
+    vinTaken: "Bu şasi no {plate} plakalı araçta kayıtlı.",
     typeName: "Araç",
     plateLabel: "Plaka",
     vinLabel: "Şasi no",

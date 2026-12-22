@@ -1,3 +1,4 @@
+import { fillText } from "@handijitcom/app-kit";
 import { searchText, uniqueKey } from "@handijitcom/data";
 import type { Row } from "@handijitcom/data";
 import type { SqlValue } from "@handijitcom/data/sqlite";
@@ -20,6 +21,7 @@ import {
   plateKey,
   validateVehicleIdentity,
   VEHICLE_BODIES,
+  VehicleError,
   vehicleTypeSchema,
 } from "@handijitcom/domain-vehicle";
 import type {
@@ -178,6 +180,60 @@ const createVehicles = (x: Internals): VehiclesPart => {
   const validate = (input: VehicleIdentityInput): VehicleIdentity =>
     validateVehicleIdentity(input, x.texts);
 
+  /** Refuses a plate or a chassis number another object of the type already has. */
+  const refuseTaken = (
+    typeId: AssetTypeId,
+    objectId: ObjectId | null,
+    identity: VehicleIdentity
+  ): void => {
+    const holderOf = (column: string, key: string | null): Row | undefined =>
+      key === null
+        ? undefined
+        : x.get<Row>(
+            `SELECT id, code FROM asset_object WHERE type_id = ? AND ${column} = ?
+             AND deleted_at IS NULL AND id IS NOT ? LIMIT 1`,
+            typeId,
+            uniqueKey(key),
+            objectId
+          );
+    const isVinUnique =
+      x.asset.objectTypes.get(typeId)?.identity.second?.unique === true;
+    const taken = (
+      [
+        ["plate", "plateTaken", holderOf("code_key", identity.plateKey)],
+        [
+          "vin",
+          "vinTaken",
+          isVinUnique ? holderOf("second_code_key", identity.vin) : undefined,
+        ],
+      ] as const
+    ).flatMap(([field, reason, holder]) =>
+      holder === undefined
+        ? []
+        : [
+            {
+              reason,
+              objectId: holder["id"] as string,
+              issue: {
+                field,
+                message: fillText(words[reason], {
+                  plate: formatPlate(holder["code"] as string),
+                }),
+              },
+            },
+          ]
+    );
+    const [first] = taken;
+    if (first !== undefined)
+      throw new VehicleError(first.issue.message, "CONFLICT", {
+        fields: taken.map(({ issue }) => issue),
+        details: {
+          reason: `vehicles.${first.reason}`,
+          objectId: first.objectId,
+        },
+      });
+  };
+
   const save = (input: VehicleInput): ProfileId =>
     x.data.transaction(() => {
       const row =
@@ -285,6 +341,12 @@ const createVehicles = (x: Internals): VehiclesPart => {
         input.name !== undefined ||
         input.branchId !== undefined ||
         input.custom !== undefined;
+      if (touchesObject)
+        refuseTaken(
+          object?.typeId ?? (input.typeId as AssetTypeId),
+          objectId,
+          identity
+        );
       if (touchesObject)
         objectId = throughAsset(() =>
           x.asset.objects.save({

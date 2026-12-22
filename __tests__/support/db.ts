@@ -63,6 +63,7 @@ const refusal = (
   name: string;
   code: string;
   reason: unknown;
+  objectId?: unknown;
   fields: { field: string; message: string }[];
   message: string;
 } => {
@@ -72,7 +73,7 @@ const refusal = (
     const e = error as {
       name: string;
       code: string;
-      details?: { reason?: unknown };
+      details?: { reason?: unknown; objectId?: unknown };
       fields?: readonly { field: string; message: string }[];
       message: string;
     };
@@ -80,6 +81,9 @@ const refusal = (
       name: e.name,
       code: e.code,
       reason: e.details?.reason,
+      ...(e.details?.objectId === undefined
+        ? {}
+        : { objectId: e.details.objectId }),
       fields: [...(e.fields ?? [])],
       message: e.message,
     };

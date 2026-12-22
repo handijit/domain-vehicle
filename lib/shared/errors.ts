@@ -13,6 +13,8 @@ import type { VehicleTexts } from "./texts";
  * - `INVALID`: an input to correct (`fields` names each field and what to do).
  * - `NOT_FOUND`: the card or its object does not exist (any more).
  * - `BLOCKED`, `WRONG_STATUS`: a damage mark of another or a final record, or of the wrong state.
+ * - `CONFLICT`: the plate or the chassis number is another vehicle's (`fields` names which,
+ *   `details.objectId` that vehicle's object).
  * - `CONFLICT`, `WRONG_STATUS`, `BLOCKED`: the asset registry's refusal of the card's object
  *   (an engine's veto of a removal is `BLOCKED`), passed on with its `details.reason`.
  *
@@ -28,6 +30,8 @@ const VEHICLE_REFUSAL_CODES = Object.freeze({
   "common.versionRequired": "INVALID",
   "vehicles.notFound": "NOT_FOUND",
   "vehicles.objectNotFound": "NOT_FOUND",
+  "vehicles.plateTaken": "CONFLICT",
+  "vehicles.vinTaken": "CONFLICT",
   "damage.objectNotFound": "NOT_FOUND",
   "damage.notFound": "NOT_FOUND",
   "damage.otherSource": "BLOCKED",
