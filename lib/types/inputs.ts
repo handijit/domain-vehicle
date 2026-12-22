@@ -4,6 +4,7 @@ import type {
   ObjectInput,
 } from "@handijitcom/domain-asset";
 
+import type { VehicleBody } from "./damage";
 import type { ProfileId } from "./ids";
 import type { ExpiryKind, PlateKind } from "./model";
 
@@ -42,6 +43,8 @@ type VehicleInput = {
   /** 1900 to next year. */
   readonly modelYear?: number | null;
   readonly color?: string;
+  /** The body type, which chooses the damage drawing; null when not known. */
+  readonly bodyType?: VehicleBody | null;
   readonly inspectionDueOn?: string | null;
   readonly trafficInsuranceEndsOn?: string | null;
   readonly cascoEndsOn?: string | null;

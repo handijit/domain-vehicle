@@ -19,6 +19,7 @@ import {
   LIMITS,
   plateKey,
   validateVehicleIdentity,
+  VEHICLE_BODIES,
   vehicleTypeSchema,
 } from "@handijitcom/domain-vehicle";
 import type {
@@ -29,6 +30,7 @@ import type {
   PlateKind,
   ProfileId,
   Vehicle,
+  VehicleBody,
   VehicleIdentity,
   VehicleIdentityInput,
   VehicleInput,
@@ -111,6 +113,7 @@ const toProfile = (row: Row): VehicleProfile => ({
   model: row.model as string,
   modelYear: row.model_year as number | null,
   color: row.color as string,
+  bodyType: row.body_type as VehicleBody | null,
   inspectionDueOn: row.inspection_due_on as string | null,
   trafficInsuranceEndsOn: row.traffic_insurance_ends_on as string | null,
   cascoEndsOn: row.casco_ends_on as string | null,
@@ -240,6 +243,12 @@ const createVehicles = (x: Internals): VehiclesPart => {
         LIMITS.color,
         words.colorTooLong
       );
+      const bodyType =
+        input.bodyType === undefined
+          ? (stored("body_type", null) as VehicleBody | null)
+          : input.bodyType;
+      if (bodyType !== null && !VEHICLE_BODIES.includes(bodyType))
+        issues.push({ field: "bodyType", message: words.bodyInvalid });
       const modelYear = checkInteger(
         x,
         issues,
@@ -302,6 +311,7 @@ const createVehicles = (x: Internals): VehiclesPart => {
         model,
         model_year: modelYear,
         color,
+        body_type: bodyType,
         inspection_due_on: inspection,
         traffic_insurance_ends_on: insurance,
         casco_ends_on: casco,

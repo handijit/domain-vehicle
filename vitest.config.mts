@@ -5,12 +5,25 @@ import { mergeConfig } from "vitest/config";
 
 const lib = fileURLToPath(new URL("./lib/", import.meta.url));
 
-// Every test runs in node (node:sqlite in memory), at 100 % coverage. The logic-free entry
-// barrels and the type-only files are measured by the surface tests.
+// Testing Library's cleanup and act environment; the jsdom project only.
+const DOM_SETUP = "./vitest.setup.dom.ts";
+
+// Node (node:sqlite in memory) and jsdom (the panels) projects, 100 % coverage.
+// The logic-free entry barrels and the type-only files are measured by the surface tests.
+const preset = library({
+  barrels: ["lib/index.ts", "lib/sqlite.ts", "lib/react.ts", "lib/types/**"],
+});
+
+const projects = preset.test?.projects?.map((project) =>
+  typeof project === "object" &&
+  "test" in project &&
+  project.test?.name === "jsdom"
+    ? mergeConfig(project, { test: { setupFiles: [DOM_SETUP] } })
+    : project
+);
+
 export default mergeConfig(
-  library({
-    barrels: ["lib/index.ts", "lib/sqlite.ts", "lib/types/**"],
-  }),
+  { ...preset, test: { ...preset.test, projects } },
   {
     resolve: {
       // The published names of this package's entries point at their barrels, as in
@@ -21,7 +34,7 @@ export default mergeConfig(
           replacement: `${lib}index.ts`,
         },
         {
-          find: /^@handijitcom\/domain-vehicle\/(sqlite)$/,
+          find: /^@handijitcom\/domain-vehicle\/(sqlite|react)$/,
           replacement: `${lib}$1.ts`,
         },
       ],

@@ -6,6 +6,23 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-22
+
+### Added
+
+- **Damage and paint marks** (`createVehicleService(...).damage`): `save`, `record` (a wizard step
+  at once), `remove`, `repair`, `reopen`, `get`, `list` (open, whole history, or as of a handover)
+  and `compare` (a delivery against its return: kept, added, closed). A mark names the record it
+  was found at; one of an earlier or a final record (`isDamageFinal`) is not changed or removed.
+- **The drawing**: five body types (sedan, hatchback, SUV, van, pickup) in five views, the package's
+  own. `sketchLayout`, `pointOn`; for paper `damageSketchSvg`, `damageSketchImage` and `damageRows`,
+  in black, white and one grey.
+- **`/react`** and `styles.css`: `DamageEditor` (press on the drawing, or the button and the list of
+  parts), `DamageComparisonView`, `DamageSketch`, `DamageList`, `VehicleTextsProvider`. Optional
+  peers `react` 19 and `@handijitcom/ui` 4.
+- `VehicleInput.bodyType` and `VehicleProfile.bodyType`: null when not known.
+- Schema step 2: `vehicle_damage_mark` and `vehicle_profile.body_type`. Existing cards do not change.
+
 ## [1.2.4] - 2026-12-19
 
 ### Changed

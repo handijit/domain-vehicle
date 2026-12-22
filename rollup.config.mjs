@@ -1,43 +1,71 @@
+import { copyFileSync, mkdirSync } from "node:fs";
+
 import typescript from "@rollup/plugin-typescript";
 import { dts } from "rollup-plugin-dts";
 
-// One build per entry (section 21): no chunk is shared between entries. The sqlite entry
-// reaches the pure one by the published name, so a program that loads several entries has
-// one `VehicleError` class and one `VEHICLE_TEXTS`.
-const ENTRIES = ["index", "sqlite"];
+// One build per entry and no chunk shared between them (section 21). An entry that needs another
+// reaches it by the published name, so a program that loads several entries has one
+// `VehicleError` class and one `VEHICLE_TEXTS`.
+const ENTRIES = [
+  { name: "index", isClient: false },
+  { name: "sqlite", isClient: false },
+  // Components and hooks: client modules for React Server Components bundlers.
+  { name: "react", isClient: true },
+];
+
+// The stylesheet ships as written; the consumer imports it after ui's.
+const STYLESHEETS = [["./lib/react/styles.css", "./build/styles.css"]];
 
 // The peers, Node's own modules and this package's entries are never bundled.
-const external = [/^node:/, /^@handijitcom\//];
+const external = [
+  /^node:/,
+  /^react($|\/)/,
+  /^react-dom($|\/)/,
+  /^@handijitcom\//,
+];
 
 // TypeScript alone downlevels to the tsconfig target; no Babel anywhere.
 const ts = () =>
   typescript({ tsconfig: "./tsconfig.json", noEmitOnError: true });
 
-const javascript = (entry) => ({
-  input: `./lib/${entry}.ts`,
-  external,
-  output: [
-    { file: `./build/${entry}.mjs`, format: "es", sourcemap: true },
+const copyStylesheets = () => ({
+  name: "copy-stylesheets",
+  writeBundle() {
+    mkdirSync("./build", { recursive: true });
+    for (const [from, to] of STYLESHEETS) copyFileSync(from, to);
+  },
+});
+
+export default ENTRIES.flatMap(({ name, isClient }, index) => {
+  const input = `./lib/${name}.ts`;
+  // Rollup drops module-level directives, so the boundary is written on the output files.
+  const banner = isClient ? '"use client";' : undefined;
+  return [
     {
-      file: `./build/${entry}.cjs`,
-      format: "cjs",
-      exports: "named",
-      sourcemap: true,
+      input,
+      external,
+      output: [
+        { file: `./build/${name}.mjs`, format: "es", sourcemap: true, banner },
+        {
+          file: `./build/${name}.cjs`,
+          format: "cjs",
+          exports: "named",
+          sourcemap: true,
+          banner,
+        },
+      ],
+      plugins: index === 0 ? [ts(), copyStylesheets()] : [ts()],
     },
-  ],
-  plugins: [ts()],
+    {
+      // One bundled declaration per entry, written twice: TypeScript reads the format of a
+      // declaration file from its extension, so the ESM entry needs a .d.mts next to the .d.ts.
+      input,
+      external,
+      output: [
+        { file: `./build/${name}.d.ts`, format: "es" },
+        { file: `./build/${name}.d.mts`, format: "es" },
+      ],
+      plugins: [dts({ tsconfig: "./tsconfig.json" })],
+    },
+  ];
 });
-
-// One bundled declaration per entry, written twice: TypeScript reads the format of a
-// declaration file from its extension, so the ESM entry needs a .d.mts next to the .d.ts.
-const declarations = (entry) => ({
-  input: `./lib/${entry}.ts`,
-  external,
-  output: [
-    { file: `./build/${entry}.d.ts`, format: "es" },
-    { file: `./build/${entry}.d.mts`, format: "es" },
-  ],
-  plugins: [dts({ tsconfig: "./tsconfig.json" })],
-});
-
-export default [...ENTRIES.map(javascript), ...ENTRIES.map(declarations)];

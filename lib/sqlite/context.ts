@@ -20,6 +20,7 @@ import {
   vehicleError,
 } from "@handijitcom/domain-vehicle";
 import type {
+  Ref,
   VehicleErrorCode,
   VehicleRefusal,
   VehicleTextOverrides,
@@ -45,6 +46,11 @@ type VehicleServiceOptions = {
   timeZone?: string;
   /** The days before an end day the expiring list starts; default 30. */
   warnDays?: number;
+  /**
+   * True once a record's damage marks may no longer change: its slip was printed or signed. Its
+   * marks are then neither added, changed nor removed; a repair still closes them. Default never.
+   */
+  isDamageFinal?: (source: Ref) => boolean;
 };
 
 /** What every part of the service shares. */
@@ -55,6 +61,8 @@ type Internals = {
   readonly texts: VehicleTexts;
   readonly warnDays: number;
   readonly profiles: Store;
+  readonly damageMarks: Store;
+  readonly isDamageFinal: (source: Ref) => boolean;
   /** One row of a query, or undefined. */
   readonly get: <T>(sql: string, ...params: SqlValue[]) => T | undefined;
   /** Every row of a query. */
@@ -96,6 +104,8 @@ const makeInternals = (
     texts,
     warnDays: options.warnDays ?? DEFAULT_WARN_DAYS,
     profiles: createStore(data, VEHICLE_TABLES.profile),
+    damageMarks: createStore(data, VEHICLE_TABLES.damageMark),
+    isDamageFinal: options.isDamageFinal ?? (() => false),
     get: <T>(sql: string, ...params: SqlValue[]) =>
       db.prepare(sql).get(...params) as T | undefined,
     all: <T>(sql: string, ...params: SqlValue[]) =>

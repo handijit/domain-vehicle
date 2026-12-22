@@ -1,0 +1,265 @@
+/*
+ * @handijitcom/domain-vehicle: the damage drawing, its list and their editor. Every colour, space
+ * and type size is a token of @handijitcom/ui (--hd-*). Import once, after
+ * @handijitcom/ui/styles.css and @handijitcom/app-kit/styles.css.
+ */
+
+.hd-damage,
+.hd-damage__sketch {
+  display: flex;
+  flex-direction: column;
+  gap: var(--hd-space-4);
+  min-width: 0;
+  color: var(--hd-text);
+  font-family: var(--hd-font-body);
+  font-size: var(--hd-type-body-size);
+  line-height: var(--hd-type-body-line-height);
+}
+
+.hd-damage__sketch {
+  gap: var(--hd-space-2);
+  container-type: inline-size;
+}
+
+/* ------------------------------------------------------------ The views */
+
+/* A narrow place: the long views one under the other, the two ends side by side. */
+.hd-damage__views {
+  display: grid;
+  grid-template-areas:
+    "left left"
+    "right right"
+    "top top"
+    "front rear";
+  grid-template-columns: 1fr 1fr;
+  gap: var(--hd-space-3);
+}
+
+/* Room for the whole sheet: the sides above, the ends beside the top. */
+@container (min-width: 640px) {
+  .hd-damage__views {
+    grid-template-areas:
+      "left left right right"
+      "front top top rear";
+    grid-template-columns: 200fr 220fr 220fr 200fr;
+    gap: var(--hd-space-3) var(--hd-space-4);
+  }
+}
+
+.hd-damage__view {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--hd-space-1);
+  min-width: 0;
+}
+
+.hd-damage__view--left {
+  grid-area: left;
+}
+
+.hd-damage__view--right {
+  grid-area: right;
+}
+
+.hd-damage__view--front {
+  grid-area: front;
+}
+
+.hd-damage__view--top {
+  grid-area: top;
+}
+
+.hd-damage__view--rear {
+  grid-area: rear;
+}
+
+.hd-damage__caption {
+  color: var(--hd-text-2);
+  font-size: var(--hd-type-small-size);
+}
+
+.hd-damage__drawing {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* ---------------------------------------------------------- The drawing */
+
+.hd-damage__shape {
+  fill: var(--hd-bg-surface);
+  stroke: var(--hd-text);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.25;
+}
+
+.hd-damage__shape--shell {
+  stroke-width: 2.5;
+}
+
+.hd-damage__shape--glass {
+  fill: var(--hd-primary-soft);
+}
+
+.hd-damage__shape--tyre {
+  fill: var(--hd-border-strong);
+}
+
+.hd-damage__shape--line {
+  fill: none;
+  stroke-width: 1;
+}
+
+.hd-damage__shape--original {
+  fill: var(--hd-success-bg);
+}
+
+.hd-damage__shape--local_painted,
+.hd-damage__shape--painted {
+  fill: var(--hd-warning-bg);
+}
+
+.hd-damage__shape--replaced {
+  fill: var(--hd-danger-bg);
+}
+
+/* A line drawn for the look and a mark let the press through to the part under them. */
+.hd-damage__shape--still,
+.hd-damage__marks {
+  pointer-events: none;
+}
+
+.hd-damage__views--pick .hd-damage__shape {
+  cursor: crosshair;
+}
+
+@media (hover: hover) {
+  .hd-damage__views--pick .hd-damage__shape:hover {
+    fill: var(--hd-primary-line);
+  }
+}
+
+.hd-damage__letter,
+.hd-damage__thickness,
+.hd-damage__marker text {
+  fill: var(--hd-text);
+  font-family: var(--hd-font-body);
+  font-size: 14px;
+  font-weight: var(--hd-font-weight-semibold);
+  text-anchor: middle;
+}
+
+.hd-damage__thickness {
+  font-size: 11px;
+}
+
+.hd-damage__marker circle {
+  fill: var(--hd-bg-surface);
+  stroke: var(--hd-text);
+  stroke-width: 2;
+}
+
+.hd-damage__marker--new circle {
+  fill: var(--hd-danger-solid);
+  stroke: var(--hd-danger-solid);
+}
+
+.hd-damage__marker--new text {
+  fill: var(--hd-danger-on-solid);
+}
+
+.hd-damage__lead {
+  fill: none;
+  stroke: var(--hd-text);
+  stroke-width: 1.5;
+}
+
+.hd-damage__spot {
+  fill: var(--hd-text);
+}
+
+/* ------------------------------------------------- The words around it */
+
+.hd-damage__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--hd-space-2) var(--hd-space-4);
+}
+
+.hd-damage__hint,
+.hd-damage__unplaced,
+.hd-damage__empty,
+.hd-damage__note {
+  margin: 0;
+  color: var(--hd-text-2);
+  font-size: var(--hd-type-small-size);
+}
+
+.hd-damage__part-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--hd-space-2);
+}
+
+.hd-damage__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hd-damage__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--hd-space-2) var(--hd-space-3);
+  min-height: 52px;
+  padding: var(--hd-space-2) 0;
+  border-top: 1px solid var(--hd-border);
+}
+
+.hd-damage__row:first-child {
+  border-top: 0;
+}
+
+.hd-damage__sign {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 24px;
+  border: 2px solid var(--hd-text);
+  border-radius: 999px;
+  font-size: var(--hd-type-small-size);
+  font-weight: var(--hd-font-weight-semibold);
+  line-height: 1;
+}
+
+.hd-damage__sign--new {
+  border-color: var(--hd-danger-solid);
+  background: var(--hd-danger-solid);
+  color: var(--hd-danger-on-solid);
+}
+
+.hd-damage__words {
+  display: flex;
+  flex: 1 1 200px;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.hd-damage__part {
+  font-weight: var(--hd-font-weight-medium);
+}
+
+.hd-damage__actions {
+  display: flex;
+  flex-wrap: wrap;
+  margin-inline-start: auto;
+  gap: var(--hd-space-1);
+}

@@ -10,6 +10,7 @@ import type {
   EXPIRY_STATUSES,
   PLATE_KINDS,
 } from "../shared/constants";
+import type { VehicleBody } from "./damage";
 import type { ProfileId } from "./ids";
 
 /** How a plate is checked: a Turkish civil plate, or any other. */
@@ -41,6 +42,8 @@ type VehicleProfile = {
   /** Null when not known. */
   readonly modelYear: number | null;
   readonly color: string;
+  /** The body type, which chooses the damage drawing; null when not known. */
+  readonly bodyType: VehicleBody | null;
   /** The last day of the periodic inspection (muayene bitişi). */
   readonly inspectionDueOn: string | null;
   /** The last day of the compulsory traffic insurance policy. */
