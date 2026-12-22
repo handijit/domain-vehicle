@@ -129,6 +129,7 @@ const DamageEditor = ({
     if (mark !== undefined)
       return onRepair === undefined ? null : (
         <Button
+          type="button"
           variant={UIVariant.GHOST}
           size={UISize.SMALL}
           aria-label={fillText(words.repairOf, names)}
@@ -143,6 +144,7 @@ const DamageEditor = ({
     return (
       <>
         <Button
+          type="button"
           variant={UIVariant.GHOST}
           size={UISize.SMALL}
           aria-label={fillText(words.editOf, names)}
@@ -158,6 +160,7 @@ const DamageEditor = ({
           {words.edit}
         </Button>
         <Button
+          type="button"
           variant={UIVariant.GHOST}
           size={UISize.SMALL}
           aria-label={fillText(words.removeOf, names)}
@@ -182,6 +185,7 @@ const DamageEditor = ({
         <div className="hd-damage__toolbar">
           <span className="hd-damage__hint">{words.pickHint}</span>
           <Button
+            type="button"
             ref={addButton}
             variant={UIVariant.SECONDARY}
             onClick={() => {
