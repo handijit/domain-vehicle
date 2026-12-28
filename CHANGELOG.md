@@ -6,6 +6,8 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-28
+
 ### Changed
 
 - "yok", "bilinmiyor", "-" and the like written as a chassis number are saved as none.
