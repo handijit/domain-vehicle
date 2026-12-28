@@ -178,7 +178,7 @@ as `vehicle.profile` (`VEHICLE_ENTITY`).
 
 - `validateVehicleIdentity(input, texts?)`: the service engine's `vehicle.validate`; a civil plate
   by `@handijitcom/tr`'s `isLicensePlate`, an `other` plate by its characters (at most 15), a
-  chassis number of 17 characters without I, O and Q. Answers the values or the field issues.
+  chassis number of 17 characters without I, O and Q ("yok", "bilinmiyor" or "-" is none). Answers the values or the field issues.
 - `plateKey`, `formatPlate`, `normalizeVin`, `isValidVin`, `expiryOf(endsOn, today, warnDays)`.
 - `vehicleTypeSchema(overrides?, texts?)`, `VEHICLE_TEXTS`, `mergeVehicleTexts`.
 - `VehicleError`, `isVehicleError`, `reviveVehicleError`, `vehicleError`, `invalidFields`,

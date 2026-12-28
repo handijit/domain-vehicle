@@ -305,6 +305,7 @@ const createVehicles = (x: Internals): VehiclesPart => {
           : input.bodyType;
       if (bodyType !== null && !VEHICLE_BODIES.includes(bodyType))
         issues.push({ field: "bodyType", message: words.bodyInvalid });
+      const thisYear = Number(x.today().slice(0, 4));
       const modelYear = checkInteger(
         x,
         issues,
@@ -314,19 +315,27 @@ const createVehicles = (x: Internals): VehiclesPart => {
           : input.modelYear,
         {
           min: LIMITS.firstModelYear,
-          max: Number(x.today().slice(0, 4)) + 1,
+          max: thisYear + 1,
           label: words.modelYear,
         }
       );
-      const date = (field: keyof VehicleInput, column: string) =>
-        checkDate(
-          x,
-          issues,
-          field,
-          input[field] === undefined
-            ? (stored(column, null) as string | null)
-            : (input[field] as string | null)
-        );
+      const date = (field: keyof VehicleInput, column: string) => {
+        const kept = stored(column, null) as string | null;
+        const given = input[field] as string | null | undefined;
+        // A day on the card already never blocks a save of something else.
+        if (given === undefined || given === kept) return kept;
+        const day = checkDate(x, issues, field, given);
+        if (day === null) return null;
+        const year = Number(day.slice(0, 4));
+        const min = LIMITS.firstExpiryYear;
+        const max = thisYear + LIMITS.expiryYearsAhead;
+        if (year < min || year > max)
+          issues.push({
+            field,
+            message: fillText(x.texts.common.dateYear, { min, max }),
+          });
+        return day;
+      };
       const inspection = date("inspectionDueOn", "inspection_due_on");
       const insurance = date(
         "trafficInsuranceEndsOn",

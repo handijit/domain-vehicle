@@ -102,6 +102,13 @@ describe("chassis numbers", () => {
     expect(validateVehicleIdentity({ vin: "123" }).issues).toEqual([
       { field: "vin", message: words.vinInvalid },
     ]);
+    // The words for "none" are no number, never one two vehicles share.
+    for (const vin of ["yok", "Şasi no yok", "bilinmiyor.", "-", "..."])
+      expect(validateVehicleIdentity({ vin }), vin).toMatchObject({
+        ok: true,
+        vin: null,
+      });
+    expect(validateVehicleIdentity({ vin: "YOK1" }).ok).toBe(false);
     expect(validateVehicleIdentity({ vin: " " })).toMatchObject({
       ok: true,
       vin: null,

@@ -38,6 +38,10 @@ const LIMITS = {
   color: 40,
   /** The first model year a vehicle card takes; the last is next year. */
   firstModelYear: 1900,
+  /** The first year an inspection or insurance end day may be in; an earlier one is a slip. */
+  firstExpiryYear: 2000,
+  /** How many years ahead of today such a day may be. */
+  expiryYearsAhead: 15,
   /** The warning days of the expiring list. */
   warnDays: 366,
   listLimit: 1000,

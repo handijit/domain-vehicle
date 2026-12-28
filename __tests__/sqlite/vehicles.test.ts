@@ -744,3 +744,47 @@ describe("the optimistic lock of the whole card (ORTAK §3)", () => {
     ).toBe("invalid");
   });
 });
+
+describe("the years of an inspection or insurance end day", () => {
+  test("a mistyped year is refused, one already on the card never blocks", () => {
+    const { db, service, type } = openVehicles();
+    const id = service.vehicles.save({
+      id: null,
+      typeId: type.id,
+      plate: "34 ABC 123",
+      inspectionDueOn: "2041-12-31",
+      cascoEndsOn: "2000-01-01",
+    });
+    const change = (days: {
+      inspectionDueOn?: string | null;
+      trafficInsuranceEndsOn?: string;
+      color?: string;
+    }) =>
+      service.vehicles.save({
+        id,
+        version: service.vehicles.get(id)?.version as number,
+        ...days,
+      });
+    expect(
+      refusal(() =>
+        change({
+          inspectionDueOn: "0202-05-01",
+          trafficInsuranceEndsOn: "2042-01-01",
+        })
+      ).fields
+    ).toEqual(
+      ["inspectionDueOn", "trafficInsuranceEndsOn"].map((field) => ({
+        field,
+        message: "Tarihin yılı 2000 ile 2041 arasında olmalı. Yılı düzeltin.",
+      }))
+    );
+    db.exec("UPDATE vehicle_profile SET inspection_due_on = '0202-05-01'");
+    change({ inspectionDueOn: "0202-05-01", color: "Gri" });
+    change({ color: "Beyaz" });
+    change({ inspectionDueOn: null });
+    expect(service.vehicles.get(id)).toMatchObject({
+      inspectionDueOn: null,
+      color: "Beyaz",
+    });
+  });
+});

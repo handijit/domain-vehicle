@@ -15,6 +15,11 @@ const OTHER_PLATE = /^[\p{L}\p{N}](?:[\p{L}\p{N}]|[ -](?=[\p{L}\p{N}]))*$/u;
 // Source: https://www.law.cornell.edu/cfr/text/49/565.13 (the same rule as ISO 3779).
 const VIN_PATTERN = /^[A-HJ-NPR-Z0-9]{17}$/;
 
+// The words written where a chassis number is not known ("yok", "şasi no yok", "bilinmiyor"),
+// without their spaces; alone, or only signs, they are no number.
+const NO_VIN =
+  /^(?:[^\p{L}\p{N}]*|(?:[SŞ]ASI)?(?:NO|NUMARASI)?(?:YOK|BILINMIYOR|BILINMEYEN|OKUNMUYOR|OKUNMADI|BELIRSIZ)[^\p{L}\p{N}]*)$/u;
+
 /**
  * A character in upper case, locale-independent and one character for one: every form of the
  * letter i (i, ı, İ) is the Latin I plates and chassis numbers use, and a letter whose capital is
@@ -61,7 +66,7 @@ type VehicleIdentityInput = {
   readonly plate?: string | null;
   /** Default `tr`. */
   readonly plateKind?: PlateKind;
-  /** Blank or null: no chassis number. */
+  /** Blank, null or a word for none ("yok", "bilinmiyor", "-"): no chassis number. */
   readonly vin?: string | null;
 };
 
@@ -117,7 +122,7 @@ const validateVehicleIdentity = (
   }
   let vin: string | null = null;
   const typedVin = normalizeVin(input.vin ?? "");
-  if (typedVin !== "") {
+  if (!NO_VIN.test(typedVin)) {
     if (isValidVin(typedVin)) vin = typedVin;
     else issues.push({ field: "vin", message: words.vinInvalid });
   }

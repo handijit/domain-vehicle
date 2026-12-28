@@ -6,6 +6,12 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- "yok", "bilinmiyor", "-" and the like written as a chassis number are saved as none.
+- An inspection, traffic insurance or casco end day newly written must be in the years 2000 to 15 years from now (a year
+  typed as 0202 is refused, `common.dateYear`). A day already on a card never blocks a save.
+
 ## [1.4.2] - 2026-12-22
 
 ### Changed

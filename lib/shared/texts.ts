@@ -9,6 +9,7 @@ const VEHICLE_TEXTS = {
   common: {
     saveFailed: "Kayıt kaydedilemedi. İşaretli alanları düzeltin.",
     dateInvalid: "Tarihi gün, ay ve yıl olarak girin.",
+    dateYear: "Tarihin yılı {min} ile {max} arasında olmalı. Yılı düzeltin.",
     wholeNumber: "{label} {min} ile {max} arasında bir tam sayı olmalı.",
     versionRequired:
       "Kaydın okunduğu sürüm eksik. Kaydı yeniden açıp değişikliği tekrar yapın.",
